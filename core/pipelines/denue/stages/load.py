@@ -10,7 +10,7 @@ from core.pipelines.denue.attributes import DenueTables as T
 from core.pipelines.denue.config import settings
 from core.pipelines.denue.constants import ENTIDAD_JALISCO, INT_COLS, NULL_TEXT, RAW_COLS
 from core.pipelines.denue.mappings import RANGOS_PERSONAL, TIPOS_ESTABLECIMIENTOS, get_sector_codigo
-from core.pipelines.denue.queries import INSERT_FROM_RAW, TMP_TABLE_DDL
+from core.pipelines.denue.queries import INSERT_FROM_RAW, MATERIALIZED_VIEWS, TMP_TABLE_DDL
 from core.pipelines.denue.schemas import (
     CatActualizaciones,
     CatClasesActividad,
@@ -26,6 +26,7 @@ from core.pipelines.denue.schemas import (
 )
 from core.utils.bulk_ops import count_records, get_mapping, insert_records, sync_id_sequence, upsert_records
 from core.utils.logger import get_logger
+from core.utils.views import refresh_materialized_views
 
 PIPELINE_NAME = settings.PIPELINE_NAME
 
@@ -231,6 +232,8 @@ class DenueLoad(Stage):
                 inserted = total - input_data["records_before"]
             self.logger.info(f"[finalization] {format(total, ',')} rows in {target_model.__tablename__}")
             self.logger.info(f"[finalization] {format(inserted, ',')} rows inserted/updated")
+            if self.is_jalisco:
+                refresh_materialized_views(self.db, MATERIALIZED_VIEWS)
         finally:
             self.db.disconnect()
         return input_data
