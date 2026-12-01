@@ -103,3 +103,5 @@ ON CONFLICT (id, actualizacion_id) DO UPDATE SET
     rango_personal_id = EXCLUDED.rango_personal_id,
     tipo_establecimiento_id = EXCLUDED.tipo_establecimiento_id
 """
+
+MATERIALIZED_VIEWS = ["vm_denue_geo"]
