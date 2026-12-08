@@ -2,8 +2,10 @@
 
 import pandas as pd
 import pytest
+from unittest.mock import MagicMock
 
 from core.pipelines.denue.constants import INT_COLS, RAW_COLS
+from core.pipelines.denue.stages import load as load_module
 from core.pipelines.denue.stages.load import DenueLoad
 
 NULL = "\\N"
@@ -97,3 +99,20 @@ def test_null_codigo_actividad_is_emitted_as_copy_null_marker(loader):
 def test_all_null_text_column_is_null_in_every_row(loader):
     df = _frame({"telefono": None}, {"telefono": float("nan")}, {"telefono": "None"})
     assert [fields[RAW_COLS.index("telefono")] for fields in _lines(loader, df)] == [NULL] * 3
+
+
+@pytest.mark.parametrize(("entidad", "expected_calls"), [(14, 1), (1, 0)])
+def test_finalization_refreshes_geo_view_only_for_jalisco(monkeypatch, entidad, expected_calls):
+    loader = object.__new__(DenueLoad)
+    loader.is_jalisco = entidad == 14
+    loader.logger = MagicMock()
+    loader.db = MagicMock()
+    refresh = MagicMock()
+    monkeypatch.setattr(load_module, "refresh_materialized_views", refresh)
+    monkeypatch.setattr(load_module, "count_records", lambda *_: 10)
+
+    loader.finalization({"records_before": 5, "target_model": MagicMock(__tablename__="t")})
+
+    assert refresh.call_count == expected_calls
+    if expected_calls:
+        refresh.assert_called_once_with(loader.db, ["vm_denue_geo"])

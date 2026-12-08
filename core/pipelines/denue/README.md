@@ -69,6 +69,10 @@ La descarga se realiza mediante scraping con Selenium; el sitio requiere navegac
 | `V4__views_denue.sql` | Vista desnormalizada nacional |
 | `V5__views_jalisco.sql` | Vista filtrada a Jalisco |
 | `V6__domicilio_contacto_jalisco.sql` | Domicilio (vialidad, número exterior, código postal) y contacto en `stg_est_jal` |
+| `V7__materialized_view_denue_geo.sql` | Vista materializada geográfica `vm_denue_geo` |
+| `V8__latest_cut_denue_geo.sql` | `vm_denue_geo` usa el último corte; índice único `ix_vm_denue_geo_fid` |
+
+`vm_denue_geo` se refresca (`CONCURRENTLY`) al final del load de Jalisco mediante `refresh_materialized_views`. Los loads de otras entidades no la refrescan.
 
 ## Variables de entorno
 
