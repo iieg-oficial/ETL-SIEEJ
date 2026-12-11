@@ -61,6 +61,7 @@ SIAP_URL=https://nube.agricultura.gob.mx/index.php?view=10AE434F-A2158368-A120BC
 | `V6__materialized_views_agropecuario_siap.sql` | Vista materializada `vm_agricola_geo` para la capa municipal de GeoServer |
 | `V7__fix_vm_agricola_geo_grain.sql` | Corrige la granularidad anual-municipal y elimina el volumen no agregable |
 | `V8__standardize_vm_agricola_geo_columns.sql` | Homologa las columnas temporales y geográficas de `vm_agricola_geo` |
+| `V9__full_panel_vm_agricola_geo.sql` | Reconstruye `vm_agricola_geo` como panel completo: 125 municipios por año, con métricas `NULL` si no hay dato |
 
 ## Variables de entorno
 
