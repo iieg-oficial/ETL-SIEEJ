@@ -78,11 +78,13 @@ Realiza peticiones a la API del SIGED por municipio de Jalisco usando Selenium p
 
 ### Transform
 
-Normaliza texto (titlecase, elimina nulos), extrae catálogos de turnos, niveles y tipos, resuelve domicilios y colonias, y mapea claves geográficas.
+Normaliza texto (titlecase, elimina nulos), extrae catálogos de turnos, niveles y tipos, resuelve domicilios y colonias, y mapea claves geográficas. Antes de capitalizar, traduce los valores `CAM` (nivel) y `U.S.A.E.R.` (servicio) de la fuente a sus nombres de catálogo ("Centro de atención múltiple" y "Unidad de servicios de apoyo a la educación regular") con `REPLACE_VALUES`.
+
+Catálogos estáticos con valores agregados para cubrir lo que trae la fuente: tipo educativo `Otros`; nivel educativo `Otro nivel educativo`; servicio educativo `Artística`, `Deportes`, `Idiomas`, `Diplomado`; tipo de sostenimiento `Federal transferido-estatal`.
 
 ### Load
 
-Upsert en la tabla `centros` usando la clave de centro de trabajo como PK. Los catálogos se sincronizan con `insert_records`.
+Upsert en la tabla `centros` usando la clave de centro de trabajo como PK; se quitan antes los CCT repetidos de la fuente (uno por turno, se conserva el primero). En conflicto solo se actualizan las 6 columnas de catálogo (`turno_id`, `tipos_educativos_id`, `nivel_educativo_id`, `servicio_educativo_id`, `tipo_control_id`, `tipo_sostenimiento_id`). Los catálogos se sincronizan con `insert_records`.
 
 ## Ejecución
 
