@@ -10,6 +10,7 @@ from core.utils.files import cleanup_pipeline_data
 from core.utils.logger import get_logger
 from core.utils.bulk_ops import (
     insert_records,
+    upsert_records,
     count_records,
     get_mapping,
     sync_id_sequence,
@@ -248,16 +249,28 @@ class CentrosEducativosLoad(Stage):
                 self.logger.info("[action] Mapping foreign keys")
                 df = self._map_foreign_keys(session, df)
 
+                n_rows = len(df)
+                df = df.drop_duplicates(subset=[Centros.clave_centro_trabajo.key], keep="first")
+                self.logger.info(f"[action] Dropped {n_rows - len(df)} duplicated clave_centro_trabajo rows")
+
                 self.logger.info(f"[action] Converting {len(df)} rows to records")
                 records = df_to_records(df, Centros.columns())
-                self.logger.info(f"[action] Starting insert of {len(records):,} Centros records")
-                insert_records(
+                self.logger.info(f"[action] Starting upsert of {len(records):,} Centros records")
+                upsert_records(
                     session,
                     records,
                     Centros,
                     conflict_keys=[Centros.clave_centro_trabajo.key],
+                    update_keys=[
+                        Centros.turno_id.key,
+                        Centros.tipos_educativos_id.key,
+                        Centros.nivel_educativo_id.key,
+                        Centros.servicio_educativo_id.key,
+                        Centros.tipo_control_id.key,
+                        Centros.tipo_sostenimiento_id.key,
+                    ],
                 )
-                self.logger.info("[action] Centros records inserted successfully")
+                self.logger.info("[action] Centros records upserted successfully")
         except Exception as e:
             self.logger.error(f"[action] Error during load: {e}")
             self.db.disconnect()

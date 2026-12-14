@@ -8,7 +8,7 @@ from core.utils.clean import list_values_to_null, drop_duplicates_col
 from core.utils.logger import get_logger
 from core.utils.normalize import capitalize_col, title_col
 from core.pipelines.centros_educativos.attributes.centros_educativos import CentrosEducativosTables as T
-from core.pipelines.centros_educativos.constants import NULL_VALUES, CAPITALIZE_COLS, TITLE_COLS
+from core.pipelines.centros_educativos.constants import NULL_VALUES, CAPITALIZE_COLS, TITLE_COLS, REPLACE_VALUES
 from core.utils.accents import apply_accents
 
 
@@ -80,6 +80,10 @@ class CentrosEducativosTransform(Stage):
 
         self.logger.info("[action] Parsing fecha_actualizacion column")
         df["fecha_actualizacion"] = pd.to_datetime(df["fecha_actualizacion"])
+
+        self.logger.info("[action] Translating CAM and U.S.A.E.R. source values")
+        for col in ("nivel_educativo", "servicio_educativo"):
+            df[col] = df[col].replace(REPLACE_VALUES)
 
         self.logger.info(f"[action] Capitalizing {len(CAPITALIZE_COLS)} columns")
         for col in CAPITALIZE_COLS:

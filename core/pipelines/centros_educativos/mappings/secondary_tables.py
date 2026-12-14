@@ -26,6 +26,7 @@ class TipoEducativoMap(BaseClass):
     INICIAL = (auto(), "Inicial")
     SUPERIOR = (auto(), "Superior")
     CAPACITACION = (auto(), "Capacitación")
+    OTROS = (auto(), "Otros")
 
 
 class NivelEducativoMap(BaseClass):
@@ -38,6 +39,7 @@ class NivelEducativoMap(BaseClass):
     BACHILLERATO = (auto(), "Bachillerato")
     FORMACION_PARA_EL_TRABAJO = (auto(), "Formación para el trabajo")
     LICENCIATURA = (auto(), "Licenciatura")
+    OTRO_NIVEL_EDUCATIVO = (auto(), "Otro nivel educativo")
 
 
 class ServicioEducativoMap(BaseClass):
@@ -55,6 +57,10 @@ class ServicioEducativoMap(BaseClass):
     BACHILLERATO_GENERAL = (auto(), "Bachillerato general")
     TECNOLOGICO = (auto(), "Tecnológico")
     LICENCIATURA_UNIVERSITARIA_Y_TECNOLOGICA = (auto(), "Licenciatura universitaria y tecnológica")
+    ARTISTICA = (auto(), "Artística")
+    DEPORTES = (auto(), "Deportes")
+    IDIOMAS = (auto(), "Idiomas")
+    DIPLOMADO = (auto(), "Diplomado")
 
 
 class NombreControlMap(BaseClass):
@@ -69,3 +75,4 @@ class TipoSostenimientoMap(BaseClass):
     PRIVADO = (auto(), "Privado")
     AUTONOMO = (auto(), "Autónomo")
     SUBSIDIO = (auto(), "Subsidio")
+    FEDERAL_TRANSFERIDO_ESTATAL = (auto(), "Federal transferido-estatal")
